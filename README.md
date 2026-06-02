@@ -1,51 +1,27 @@
-# Dictionary App
+# Dictionary App (DA)
 
-**Category**: Desktop (Electron)
+A clean dictionary on Cloudflare Workers (TypeScript + Hono). Definitions, pronunciation (with audio),
+synonyms/antonyms from the free dictionaryapi.dev, plus AI-generated example sentences and a mnemonic
+via Workers AI. Originally specced as an Electron app — rebuilt on the Cloudflare stack.
 
-A cross-platform desktop dictionary application with AI-powered definitions, examples, and learning features.
+## Features
+- Word lookup with phonetics, audio, parts of speech, definitions + examples, synonyms
+- "✨ AI examples & mnemonic" powered by Workers AI (Llama 3.1)
 
-## Features (Planned)
-- Offline dictionary with WordNet
-- AI-generated usage examples
-- Pronunciation with text-to-speech
-- Word history and favorites
-- Flashcard mode for learning
-- Synonym/antonym explorer
-- Dark/light theme support
-
-## Tech Stack
-- Electron + React
-- Workers AI for examples and explanations
-- SQLite for offline storage
-- Web Speech API for TTS
-
-## Getting Started
-
+## Run
 ```bash
 npm install
-npm run dev        # Development mode
-npm run build      # Build desktop app
+npm run dev
 ```
 
-## Downloads
-
-Coming soon - releases for:
-- Windows (.exe)
-- macOS (.dmg)
-- Linux (.AppImage, .deb)
-
-## Project Structure
-
-```
-DA/
-├── src/
-│   ├── main.js         # Electron main process
-│   └── renderer/       # React frontend
-├── public/
-├── electron-builder.json
-└── package.json
+## Deploy
+```bash
+npm run deploy
 ```
 
-## License
+## API
+- `GET /api/define?word=serendipity` → structured definition
+- `GET /api/usage?word=serendipity`  → AI examples + mnemonic (markdown)
 
-MIT
+## Stack
+Cloudflare Workers · Hono · Workers AI · dictionaryapi.dev (no API key required)

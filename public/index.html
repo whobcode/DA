@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Dictionary</title>
+<style>
+ :root{font-family:Georgia,serif}
+ body{margin:0;background:#faf7f0;color:#2b2b2b}
+ header{padding:1.5rem;text-align:center}
+ h1{margin:0;font-family:system-ui;font-size:1.6rem}
+ .wrap{max-width:680px;margin:0 auto;padding:0 1rem 3rem}
+ .row{display:flex;gap:.5rem;margin:1rem 0}
+ input{flex:1;padding:.7rem;border:2px solid #d8cfbd;border-radius:10px;font-size:1.1rem;background:#fff}
+ button{padding:.7rem 1.1rem;border:0;border-radius:10px;background:#8a6d3b;color:#fff;font-weight:600;cursor:pointer;font-family:system-ui}
+ .card{background:#fff;border:1px solid #e7ddc9;border-radius:12px;padding:1.2rem;margin:1rem 0}
+ .word{font-size:2rem;margin:0}
+ .ph{color:#8a6d3b;font-style:italic}
+ .pos{font-weight:bold;color:#8a6d3b;margin-top:.8rem;font-family:system-ui;font-size:.9rem;text-transform:uppercase;letter-spacing:.05em}
+ li{margin:.4rem 0}.ex{color:#666;font-style:italic}
+ .tags span{display:inline-block;background:#f0ead9;border-radius:999px;padding:.1rem .6rem;margin:.15rem;font-size:.85rem;font-family:system-ui}
+ .usage{white-space:pre-wrap;font-family:system-ui;line-height:1.5}
+ .err{color:#b3261e;font-family:system-ui}
+ audio{margin-top:.5rem}
+</style></head><body>
+<header><h1>📖 Dictionary</h1></header>
+<div class="wrap">
+ <div class="row"><input id="w" placeholder="Look up a word…"/><button id="go">Define</button></div>
+ <div id="err" class="err"></div>
+ <div id="out"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+async function define(){
+ const word=$("w").value.trim();if(!word)return;
+ $("err").textContent="";$("out").innerHTML="<p>Looking up…</p>";
+ const r=await fetch("/api/define?word="+encodeURIComponent(word));
+ const d=await r.json();
+ if(d.error){$("out").innerHTML="";$("err").textContent=d.error;return;}
+ let h=`<div class="card"><h2 class="word">${d.word}</h2>${d.phonetic?`<span class="ph">${d.phonetic}</span>`:""}`;
+ if(d.audio)h+=`<br><audio controls src="${d.audio}"></audio>`;
+ d.meanings.forEach(m=>{
+   h+=`<div class="pos">${m.partOfSpeech}</div><ol>`;
+   m.definitions.forEach(def=>{h+=`<li>${def.definition}${def.example?`<div class="ex">“${def.example}”</div>`:""}</li>`});
+   h+="</ol>";
+   if(m.synonyms.length)h+=`<div class="tags"><b style="font-family:system-ui;font-size:.85rem">Synonyms:</b> ${m.synonyms.map(s=>`<span>${s}</span>`).join("")}</div>`;
+ });
+ h+=`<button id="usageBtn" style="margin-top:1rem">✨ AI examples & mnemonic</button><div id="usage" class="usage"></div></div>`;
+ $("out").innerHTML=h;
+ $("usageBtn").onclick=async()=>{
+   $("usage").textContent="Thinking…";
+   const u=await (await fetch("/api/usage?word="+encodeURIComponent(d.word))).json();
+   $("usage").textContent=u.usage||u.error||"";
+ };
+}
+$("go").onclick=define;$("w").addEventListener("keydown",e=>{if(e.key==="Enter")define();});
+</script>
+</body></html>
